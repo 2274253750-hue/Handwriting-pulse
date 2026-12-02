@@ -2,17 +2,23 @@
 
 笔迹脉搏是一张安卓数学草稿纸。学生可以粘贴一道题，边演算边书写。当停顿后的涂改或书写速度的明显下降触发规则时，草稿纸会给出一条思路，学生也可以继续请求更具体的提示。卡壳记录供本人回看，记录的是书写动作，无法据此断定学生是否掌握知识点。
 
-## 在安卓真机上运行
+## 通过 USB 在安卓平板上运行
 
-电脑准备 Node.js 24.x（至少 24.3.0）与 npm，安卓手机或平板安装与 Expo SDK 58 匹配的 Expo Go。设备连接同一个可互访的 Wi-Fi。从仓库根目录启动本地开发服务，用 Expo Go 扫描终端二维码。[下载兼容的 Expo Go](https://expo.dev/go?sdkVersion=58&platform=android&device=true)
+开发时，平板上的 Expo Go 通过 USB 数据线加载电脑上的项目。电脑和平板可以连不同的网络。
+
+1. 电脑准备 Node.js 24.x（至少 24.3.0）、npm 和 Android SDK Platform-Tools。将 `ANDROID_HOME` 指向 Android SDK 根目录，将其下的 `platform-tools` 加入 `PATH`，在新终端运行 `adb version` 确认安装。[Android Platform-Tools 下载](https://developer.android.com/tools/releases/platform-tools)
+2. 平板安装与 Expo SDK 58 匹配的 Expo Go，在「开发者选项」中打开「USB 调试」。用支持数据传输的 USB 线连接电脑，解锁平板，在授权弹窗中点「允许」。[下载兼容的 Expo Go](https://expo.dev/go?sdkVersion=58&platform=android&device=true)
+3. 在电脑运行 `adb devices -l`，确认平板序列号后面显示 `device`。如果显示 `unauthorized`，在平板上确认授权后重试。若列表为空，检查数据线和 USB 端口。Windows 也可能需要安装平板厂商的 USB 驱动。启动时只连接这台平板，并关闭其他模拟器。[Android 真机连接指南](https://developer.android.com/studio/run/device)
+4. 首次使用时，在电脑终端执行以下命令。以后进入项目目录运行 `npm start` 即可。
 
 ```sh
-git clone https://github.com/lazytype666/Handwriting-pulse.git
+git clone -b feature/stall-hints-history https://github.com/2274253750-hue/Handwriting-pulse.git
 cd Handwriting-pulse
 npm install
-npm run typecheck
 npm start
 ```
+
+`npm start` 和 `npm run android` 都会启动 Expo 开发服务，通过 ADB 将平板的本机端口转到电脑，并自动打开 Expo Go。开发期间保持终端和 USB 连接。若拔线后需要重连，插回数据线，确认 `adb devices -l` 显示 `device`，再在 Expo 终端按 `a` 重新打开。电脑端也可运行 `adb -d reverse --list` 查看转发的端口，默认是 `tcp:8081`。
 
 初次运行即可试用本地提示。可以点「题干」，粘贴“等腰三角形的两条腰相等，已知顶角，怎样求底角？”，点「完成」返回画布。留空也可以书写、擦除、撤销和查看历史。
 

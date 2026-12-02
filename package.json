@@ -9,8 +9,8 @@
     "node": "^22.13.0 || ^24.3.0 || >=26.0.0"
   },
   "scripts": {
-    "start": "expo start --go",
-    "android": "expo start --go --android",
+    "start": "expo start --go --localhost --android",
+    "android": "expo start --go --localhost --android",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
