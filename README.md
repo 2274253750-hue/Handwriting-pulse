@@ -2,16 +2,22 @@
 
 ## 简介
 
-本项目仓库用于存放与笔迹脉搏（Handwriting Pulse）相关的软件工程代码。
+笔迹脉搏是一张安卓数学草稿纸。学生可以在平板上手写演算，在停顿涂改或书写明显减速时获得分层提示，并把笔迹和本次会话的事件导出为 JSON。
 
-## 开始使用
+## 通过 USB 在平板上运行
+
+应用源码和完整说明在 [`feature/stall-hints-history` 分支](https://github.com/2274253750-hue/Handwriting-pulse/tree/feature/stall-hints-history)。电脑准备 Node.js 24.x（至少 24.3.0）、npm 和 Android SDK Platform-Tools，平板安装与 Expo SDK 58 兼容的 Expo Go 并打开 USB 调试。用数据线连接并在平板上允许调试，确认 `adb devices -l` 显示 `device` 后运行以下命令。
 
 ```bash
-git clone https://github.com/lazytype666/Handwriting-pulse.git
+git clone -b feature/stall-hints-history https://github.com/2274253750-hue/Handwriting-pulse.git
 cd Handwriting-pulse
+npm install
+npm start
 ```
 
-## 目录结构
+Expo 会在平板上打开项目，开发期间保持 USB 连接。[SDK 设置与 USB 连接排查](https://github.com/2274253750-hue/Handwriting-pulse/blob/feature/stall-hints-history/README.md#通过-usb-在安卓平板上运行)
+
+## main 分支目录结构
 
 ```
 .
