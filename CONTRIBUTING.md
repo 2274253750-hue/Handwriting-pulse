@@ -1,67 +1,51 @@
-# 贡献指南
+# 参与开发笔迹脉搏
 
-感谢你愿意为 Handwriting-pulse 做出贡献！
+笔迹脉搏包括安卓手写应用和 Windows 本地教师端。开发时可以使用 Expo Go 查看平板界面。验收 USB 教师联动时，使用配套的教师端和独立 APK。安装和启动步骤见[项目说明](README.md)。
 
-## 报告问题
+## 报告问题或建议
 
-- 提交前请先搜索 [已有 Issue](https://github.com/lazytype666/Handwriting-pulse/issues)，避免重复。
-- 使用仓库提供的 Issue 模板：
-  - **Bug 报告**：描述问题、复现步骤、期望行为与环境信息。
-  - **功能建议**：说明使用场景与期望效果。
-- 请勿在 Issue 中粘贴密码、Token 等敏感信息。
+报告问题前先查找相同现象。请写明两端版本、设备、输入方式和可复现的动作，例如“在画布上轻点，再画一条短线，然后导出”。如果涉及采样，附上当时的“近 1 秒”和“点间隔”读数即可。示例笔迹可以用圆或直线。提功能建议时，说明使用场景和期望效果。[已有 Issue](https://github.com/2274253750-hue/Handwriting-pulse/issues)
 
-## 提交代码
+## 定位改动
 
-1. 从 `main` 创建功能分支，不要直接在主分支上开发：
+| 需要修改的行为 | 对应位置 |
+| --- | --- |
+| 触摸处理、笔迹绘制与采样诊断计算 | `src/capture/` |
+| 停顿、涂改与速度特征，判定和冷却 | `src/stalls/` |
+| USB 教师请求、本地回退、提示层级及超时 | `src/hints/` |
+| 本机模型、老师画像、设备连接与课堂网页 | `desktop/` |
+| 学生端 USB 实况、前摄共享和陪伴状态 | `src/classroom/`、`plugins/companion/` |
+| 学生任务、作答和离线补传 | `src/assessment/` |
+| 教师评测、报告生成与评分规则 | `desktop/assessment.py`、`desktop/assessment_grader.py`、`desktop/learning_bench/` |
+| 可见动作模型的训练、封存评估和独立服务 | `expression_training/` |
+| JSON 文件写入与 Android 文件夹选择 | `src/export/` |
+| 诊断、题干、分层提示、会话历史和导出弹窗 | `src/ui/` |
+| 安卓包名、应用版本、USB 回环网络配置和 APK 构建 | `app.json`、`plugins/`、`eas.json` |
+| 画布、诊断和导出按钮之间的交互 | `App.tsx` |
 
-   ```bash
-   git checkout main
-   git pull origin main
-   git checkout -b feature/your-feature-name
-   ```
+## 验证改动
 
-2. 分支命名约定：
+在仓库根目录按 README 装好两端依赖后，可分别运行以下检查。Python 命令使用已安装教师端依赖的环境。
 
-   | 前缀 | 用途 | 示例 |
-   | --- | --- | --- |
-   | `feature/` | 新功能 | `feature/export-pdf` |
-   | `fix/` | 缺陷修复 | `fix/login-error` |
-   | `docs/` | 文档修改 | `docs/update-readme` |
-   | `refactor/` | 代码重构 | `refactor/cleanup-api` |
+```sh
+npm run typecheck
+node --test tests/assessment.test.mjs tests/pause-readout.test.mjs
+python -m unittest discover -s desktop
+```
 
-3. 提交信息请使用 [Conventional Commits](https://www.conventionalcommits.org/zh-hans/) 格式：
+教师课堂页面使用回环端口 17863，平板通过 USB 转发到 17864，本机 Ollama 使用 11434。核对实时笔迹、前摄、系统选图或朗读时，使用包含项目原生插件的 Android 构建。[源码启动步骤](README.md#开发和打包)
 
-   ```
-   <type>(<scope>): <subject>
-   ```
+- **采集与绘制**　在空白画布上轻点一下，抬手后画一条短线。导出时应显示 2 笔，JSON 中应有两个独立的 `strokes` 元素。
+- **采样诊断**　持续画圈，观察“近 1 秒”的点数。抬手并等待超过一秒后，该读数应回到 0。隐藏和重新显示诊断面板后应能继续书写。
+- **课堂联动**　用同一题目的两份手写草稿分别触发提示，核对电脑收到的题干及画布快照，并比较两端文字。确认升级提示沿用原事件和草稿、在「老师管理」中选择的画像应用于新事件。中途换题、收起提示、断开 USB 或停止 Ollama 时也要验证平板仍可继续书写。
+- **文件导出**　点“导出”，核对弹窗的笔数、采样点数与 JSON 的 `meta.strokeCount`、`meta.pointCount`。点“另存到设备文件夹”，选择可写目录后检查副本。也可以取消选择，确认原文件仍在应用文档目录。
 
-   常用 type：`feat`、`fix`、`docs`、`style`、`refactor`、`test`、`chore`。
+## 提交与合并
 
-4. 推送分支并发起 Pull Request：
+涉及判定和提示的改动，请记录触发类型、阈值、提示层级及来源。导出改动请核对 `stallEvents` 和历史计数。使用演示题干、虚构老师和人工绘制的测试笔迹复现问题。教师端模型故障可记录模型名称、耗时及返回状态。涉及故障回退和 APK 安装的具体步骤见 [README 验收用例](README.md#验收用例)。
 
-   ```bash
-   git push -u origin feature/your-feature-name
-   ```
+从最新的 `main` 创建分支。沿用 `feature/`、`fix/`、`docs/` 或 `refactor/` 前缀，例如 `fix/export-copy`。每个 PR 聚焦一个问题，目标分支选择 `main`。仓库使用 Squash merge。
 
-## Pull Request 规范
+提交信息沿用 Conventional Commits 格式，例如 `fix(export): 修复另存时的错误提示`。请在 PR 中用中文说明改动，列出实际运行的命令或设备上观察到的结果。笔迹导出文件、依赖目录和本地构建产物请留在本机。
 
-- 填写 PR 模板中的检查清单。
-- 一个 PR 只做一件事，避免混合无关改动。
-- 提交前请自行测试，确保不破坏现有功能。
-- 本仓库只允许 **Squash merge**，合并后源分支会自动删除。
-- 合并后请删除本地已合并分支：
-
-  ```bash
-  git checkout main
-  git pull origin main
-  git branch -d feature/your-feature-name
-  ```
-
-## 代码风格
-
-- 遵循项目现有的代码风格与目录结构。
-- 不要提交构建产物、依赖目录或本地配置文件，相关规则见 `.gitignore`。
-
-## 许可证
-
-提交代码即表示你同意以本仓库的 [MIT 许可证](LICENSE) 授权你的贡献。
+贡献遵循仓库的 [MIT 许可证](LICENSE)。

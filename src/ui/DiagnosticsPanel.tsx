@@ -1,0 +1,87 @@
+import { useState, type ReactNode } from 'react';
+import { Modal, ScrollView, StyleSheet, Text, View, type GestureResponderEvent } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import type { Diagnostics } from '../capture';
+import type { Thresholds } from '../stalls';
+import { STALL_LABEL } from './HistoryView';
+import { ActionButton } from './Controls';
+
+type Props = { data: Diagnostics; thresholds: Thresholds; onChange: (next: Thresholds) => void;
+  sharingControl?: ReactNode; onClose: () => void };
+type SliderProps = {
+  label: string; value: number; min: number; max: number; step: number;
+  format: (value: number) => string; onChange: (value: number) => void;
+};
+
+function ThresholdSlider({ label, value, min, max, step, format, onChange }: SliderProps) {
+  const [width, setWidth] = useState(0);
+  const update = (raw: number) => {
+    const quantized = min + Math.round((raw - min) / step) * step;
+    onChange(Number(Math.max(min, Math.min(max, quantized)).toFixed(3)));
+  };
+  const position = (e: GestureResponderEvent) => {
+    if (width > 0) update(min + (max - min) * (e.nativeEvent.locationX - 10) / Math.max(1, width - 20));
+  };
+  return (
+    <View>
+      <Text style={styles.sliderLabel}>{label}　{format(value)}</Text>
+      <View accessible accessibilityRole="adjustable" accessibilityLabel={label}
+        accessibilityValue={{ min, max, now: value, text: format(value) }}
+        accessibilityActions={[{ name: 'increment', label: '增大' }, { name: 'decrement', label: '减小' }]}
+        onAccessibilityAction={e => update(value + (e.nativeEvent.actionName === 'increment' ? step : -step))}
+        onLayout={e => setWidth(e.nativeEvent.layout.width)}
+        onStartShouldSetResponder={() => true} onResponderTerminationRequest={() => false}
+        onResponderGrant={position} onResponderMove={position} style={styles.trackTouch}>
+        <View pointerEvents="none" style={styles.track}>
+          <View style={[styles.thumb, { left: `${100 * (value - min) / (max - min)}%` }]} />
+        </View>
+      </View>
+    </View>
+  );
+}
+
+const seconds = (ms: number) => (ms / 1000).toFixed(1) + ' 秒';
+const percent = (ratio: number) => Math.round(ratio * 100) + '%';
+
+export function DiagnosticsPanel({ data, thresholds, onChange, sharingControl, onClose }: Props) {
+  const pointInterval = data.delta === null ? '暂无数据' : data.delta + ' 毫秒';
+  return (
+    <Modal transparent onRequestClose={onClose} statusBarTranslucent navigationBarTranslucent>
+          <SafeAreaView style={styles.backdrop}>
+            {sharingControl}
+            <View style={styles.card}>
+              <View style={styles.header}><Text accessibilityRole="header" style={styles.title}>采样与卡壳诊断</Text>
+                <ActionButton label="返回画布" onPress={onClose} /></View>
+              <ScrollView contentContainerStyle={styles.body}>
+                <Text style={styles.readout}>采样　{data.rate} 点/秒　　点间隔　{pointInterval}</Text>
+                <Text style={styles.readout}>当前停顿　{seconds(data.pauseMs)}</Text>
+                <Text style={styles.readout}>同区域擦后重写　{data.rewritten ? '是' : '否'}</Text>
+                <Text style={styles.readout}>当前 / 基线速度　{data.speedRatio === null ? '积累数据中' : percent(data.speedRatio)}</Text>
+                <Text style={styles.readout}>最近触发　{data.lastStall ? STALL_LABEL[data.lastStall] : '尚未触发'}</Text>
+                <Text style={styles.readout}>冷却剩余　{seconds(data.cooldownMs)}</Text>
+                <View style={styles.divider} />
+                <ThresholdSlider label="停顿阈值" value={thresholds.stallMs} min={500} max={8000} step={100} format={seconds}
+                  onChange={stallMs => onChange({ ...thresholds, stallMs })} />
+                <ThresholdSlider label="骤降阈值" value={thresholds.speedRatio} min={0.1} max={0.8} step={0.05} format={percent}
+                  onChange={speedRatio => onChange({ ...thresholds, speedRatio })} />
+                <ThresholdSlider label="冷却时间" value={thresholds.cooldownMs} min={0} max={60000} step={1000} format={seconds}
+                  onChange={cooldownMs => onChange({ ...thresholds, cooldownMs })} />
+              </ScrollView>
+            </View>
+          </SafeAreaView>
+    </Modal>
+  );
+}
+
+const styles = StyleSheet.create({
+  backdrop: { flex: 1, justifyContent: 'center', alignItems: 'center', padding: 12, backgroundColor: 'rgba(18,35,32,0.30)' },
+  card: { backgroundColor: '#fff', maxHeight: '96%', width: '100%', maxWidth: 460, borderRadius: 10, flexShrink: 1 },
+  header: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 14 },
+  title: { color: '#243b32', fontSize: 18, fontWeight: '700' },
+  body: { paddingHorizontal: 16, paddingBottom: 12, gap: 4 }, readout: { color: '#354d42', lineHeight: 22, fontVariant: ['tabular-nums'] },
+  divider: { height: StyleSheet.hairlineWidth, backgroundColor: '#c6d9ce', marginVertical: 6 },
+  sliderLabel: { fontSize: 14, fontWeight: '600', color: '#264234' },
+  trackTouch: { height: 40, paddingHorizontal: 10, justifyContent: 'center' },
+  track: { height: 4, borderRadius: 2, backgroundColor: '#cad9d2' },
+  thumb: { position: 'absolute', top: -7, marginLeft: -9, width: 18, height: 18, borderRadius: 9, backgroundColor: '#32604f' },
+});

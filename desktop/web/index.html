@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#183e34">
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="/style.css">
+  <link rel="stylesheet" href="/assessment.css">
+  <title>笔迹脉搏 · 教师端</title>
+</head>
+<body>
+  <aside class="rail">
+    <div class="brand"><span class="mark" aria-hidden="true">笔</span><div><strong>笔迹脉搏</strong><small>教师端</small></div></div>
+    <nav aria-label="主导航">
+      <button data-page="classroom" aria-current="page"><span class="navicon" aria-hidden="true">▤</span>课堂实况</button>
+      <button data-page="assessment"><span class="navicon" aria-hidden="true">▥</span>学习评测</button>
+      <button data-page="teachers"><span class="navicon" aria-hidden="true">◎</span>老师管理</button>
+      <button data-page="families"><span class="navicon" aria-hidden="true">♡</span>陪伴家人</button>
+      <button data-page="settings"><span class="navicon" aria-hidden="true">⚙</span>连接设置</button>
+    </nav>
+    <div class="rail-foot"><span class="dot" id="service-dot"></span><span id="service-note">正在连接教师端</span></div>
+  </aside>
+  <main>
+    <header class="heading"><h1 id="page-title">课堂实况</h1><time id="date"></time></header>
+    <div id="banner" role="status" hidden></div>
+    <section id="classroom" aria-labelledby="page-title">
+      <div class="statusbar">
+        <div><small>USB 平板</small><strong><i class="dot" id="usb-dot"></i><span id="usb-state">正在检测</span></strong></div>
+        <div><small>教学模型</small><strong><i class="dot" id="model-dot"></i><span id="model-state">正在检测</span></strong></div>
+        <div><small>当前老师</small><strong id="active-name">读取中</strong></div>
+      </div>
+      <div id="live-pair">
+        <article class="sheet">
+          <header class="section-head"><h2>实时笔迹</h2><span class="muted" id="ink-status" role="status">等待学生进入课堂</span></header>
+          <p id="live-question" class="live-question" hidden></p>
+          <details id="live-question-photo" hidden><summary>查看题目原图</summary><img id="live-question-photo-img" alt="平板提交的题目原图"></details>
+          <div class="ink-surface">
+            <canvas id="ink-canvas" aria-label="学生当前手写画布" hidden></canvas>
+            <div id="live-draft"><p class="placeholder">在 USB 平板上点「进入课堂」开始共享笔迹。</p></div>
+          </div>
+        </article>
+        <article class="sheet camera-panel">
+          <header class="section-head"><h2>平板前置画面</h2><span class="muted" id="share-status" role="status">未共享</span></header>
+          <div class="live-tile" id="live-frame"><p class="placeholder">等待平板开启摄像头</p></div>
+          <p class="expression-status muted" id="expression-status" role="status" hidden></p>
+          <p class="care-message" id="care-message" aria-live="polite" hidden></p>
+        </article>
+      </div>
+      <div class="class-switch" role="group" aria-label="课堂内容">
+        <button id="show-ink" aria-pressed="true">书写记录</button>
+        <button id="show-chats" aria-pressed="false">师生对话 <span id="chat-count">0</span></button>
+        <button id="show-care" aria-pressed="false">本堂陪伴记录 <span id="care-count">0</span></button>
+      </div>
+      <article id="care-panel" class="sheet" hidden>
+        <header class="section-head"><h2>本堂陪伴记录</h2><small>退课后清除</small></header>
+        <div id="care-records" class="inset"></div>
+      </article>
+      <article id="chat-panel" class="sheet" hidden>
+        <header class="section-head"><h2>师生对话</h2><label class="chat-picker" for="chat-picker">查看对话 <select id="chat-picker" disabled></select></label></header>
+        <div class="inset"><p id="chat-question" class="muted"></p><div id="chat-messages" aria-live="polite"></div></div>
+      </article>
+      <div class="columns" id="ink-columns">
+        <article class="sheet" id="detail">
+          <header class="section-head"><h2>卡壳时的草稿</h2><span class="muted" id="draft-time"></span></header>
+          <div class="paper" id="paper"><div class="empty"><span aria-hidden="true" class="pencil">✎</span><strong id="empty-title">等待学生书写</strong><p id="empty-text">平板触发卡壳事件后，这里会显示当时的草稿。</p></div></div>
+          <div class="question" id="question-block" hidden><h3>题干</h3><p id="question"></p></div>
+          <div class="hint-section"><h3>发给学生的提示</h3><div id="hints" aria-live="polite"></div></div>
+        </article>
+        <aside class="sheet timeline"><header class="section-head"><h2>课堂记录</h2><span class="count" id="event-count">0 次</span></header><div id="event-list"></div></aside>
+      </div>
+    </section>
+    <section id="assessment" aria-labelledby="page-title" hidden>
+      <p id="assess-notice" class="notice" role="status" aria-live="polite"></p>
+      <div class="assess-layout">
+        <div class="assess-stack">
+          <article class="sheet">
+            <header class="section-head"><h2>评测对象</h2></header>
+            <div class="inset">
+              <label for="assess-student">学生代号</label>
+              <div class="assess-inline"><select id="assess-student"></select><button type="button" id="assess-add-student" class="secondary">新建学生</button></div>
+              <form id="assess-student-form" hidden><label for="assess-alias">新学生代号</label><input id="assess-alias" required autocomplete="off" maxlength="60" placeholder="例如：青竹 07">
+                <div class="actions"><button class="primary">保存学生</button><button type="button" class="quiet" data-close="assess-student-form">取消</button></div>
+              </form>
+              <label for="assess-goal">学习目标</label>
+              <div class="assess-inline"><select id="assess-goal"></select><button type="button" id="assess-add-goal" class="secondary">新建目标</button></div>
+              <form id="assess-goal-form" hidden><label for="assess-goal-title">目标名称</label><input id="assess-goal-title" required maxlength="120" placeholder="例如：用等量关系列方程">
+                <div class="actions"><button class="primary">保存目标</button><button type="button" class="quiet" data-close="assess-goal-form">取消</button></div>
+              </form>
+            </div>
+          </article>
+          <article class="sheet"><header class="section-head"><h2>作答任务</h2><button type="button" id="assess-add-task" class="quiet">新建任务</button></header>
+            <div class="inset"><div id="assess-tasks"></div>
+              <form id="assess-task-form" hidden>
+                <h3 id="assess-task-heading">布置任务</h3>
+                <div id="assess-destination-field" hidden><label for="assess-destination">归入学习目标</label><select id="assess-destination"></select></div>
+                <label for="assess-task-title">题目</label><textarea id="assess-task-title" rows="2" required></textarea>
+                <label for="assess-criteria">补充评判依据（选填）</label><textarea id="assess-criteria" rows="2" maxlength="8000" placeholder="例如：能写出两个数量之间的等量关系，并说明各项的含义。"></textarea>
+                <fieldset><legend>评测指标</legend><div id="assess-metrics"></div></fieldset>
+                <div class="assess-field-pair"><div><label for="assess-stage">阶段</label><select id="assess-stage"></select></div>
+                <div><label for="assess-mode">作答模式</label><select id="assess-mode"><option value="assisted">允许辅助</option><option value="independent">独立作答</option></select></div></div>
+                <div class="assess-field-pair"><div><label for="assess-unseen">学生之前见过这道题吗？</label><select id="assess-unseen"><option value="">未知</option><option value="yes">未见过</option><option value="no">见过</option></select></div>
+                <div><label for="assess-comparable">与比较作答难度相当吗？</label><select id="assess-comparable"><option value="">未知</option><option value="yes">相当</option><option value="no">难度不同</option></select></div></div>
+                <div class="actions"><button class="primary" id="assess-save-task">布置到学生端</button><button type="button" class="quiet" data-close="assess-task-form">取消</button></div>
+              </form>
+            </div>
+          </article>
+        </div>
+        <div class="assess-stack">
+          <article class="sheet"><header class="section-head"><h2>评测材料</h2><button type="button" id="assess-refresh" class="quiet">刷新</button></header>
+            <div class="inset"><div id="assess-material"></div><div class="actions assess-actions">
+              <button type="button" class="secondary" id="assess-preview-button">预览送评材料</button></div></div>
+          </article>
+          <article class="sheet" id="assess-preview-panel" hidden><header class="section-head"><h2>送评预览</h2></header>
+            <div class="inset"><div id="assess-preview"></div><p class="assess-disclosure">生成报告将使用当前 ChatGPT 账号额度。预览中的题目、作答、图片和帮助记录将通过本机 Codex 发给 OpenAI 的 GPT-6.2 Astra。</p><button type="button" class="primary" id="assess-run">生成成长报告</button></div>
+          </article>
+          <article class="sheet"><header class="section-head"><h2>学习进步报告</h2></header><div class="inset"><div id="assess-runs"></div><div id="assess-report"></div></div></article>
+        </div>
+      </div>
+      <dialog id="assess-evidence"><div class="section-head"><h2 id="assess-evidence-title">证据原件</h2><button type="button" class="quiet" id="assess-evidence-close">关闭</button></div><div id="assess-evidence-body" class="inset"></div></dialog>
+    </section>
+    <section id="teachers" aria-labelledby="page-title" hidden>
+      <div class="manage-grid">
+        <article class="sheet"><header class="section-head"><h2 id="list-heading">我的老师</h2></header><div id="profile-list" class="inset"></div></article>
+        <article class="sheet editor"><header class="section-head"><h2 id="editor-heading">创建老师画像</h2><button id="new-profile" class="quiet">新建画像</button></header>
+          <form id="teacher-form" class="inset" novalidate>
+            <label for="profile-name">老师称呼</label><input id="profile-name" maxlength="40" autocomplete="off" placeholder="例如：陈老师">
+            <label for="materials">教学材料</label><textarea rows="5" id="materials" placeholder="粘贴老师平时的鼓励、课堂问答或讲题示例。"></textarea>
+            <button type="button" class="primary" id="generate">生成画像</button>
+            <p class="notice" id="form-message" role="status"></p>
+            <div id="preview" hidden>
+              <label for="work">教学方法</label><textarea id="work" rows="4"></textarea>
+              <label for="persona">表达习惯</label><textarea id="persona" rows="4"></textarea>
+              <div id="family-phrase" hidden><label for="phrase">备用关心话</label><textarea id="phrase" rows="2" placeholder="例如：慢慢来，想歇一会儿也可以。"></textarea></div>
+              <div class="actions"><button type="submit" class="primary" id="save-profile">保存画像</button><button type="button" class="secondary" id="choose-profile">使用这位老师</button></div>
+            </div>
+          </form>
+        </article>
+      </div>
+    </section>
+    <section id="settings" aria-labelledby="page-title" hidden>
+      <article class="sheet settings"><header class="section-head"><h2>设备与模型</h2><button id="recheck" class="secondary">重新检测</button></header>
+        <div class="setting"><h3>USB 平板</h3><p id="usb-message">正在检测</p><small>用数据线连接电脑与平板，并在平板上打开 USB 调试。</small></div>
+        <div class="setting"><h3>教学模型 · 本机 Ollama</h3><p id="model-message">正在检测</p><small id="model-id">qwen3-vl:8b-instruct-q4_K_M</small></div>
+        <div class="setting"><h3>家人陪伴模型 · 本机 Ollama</h3><p id="family-model-message">正在检测</p><small id="family-model-id"></small></div>
+        <div class="setting"><h3>课堂数据</h3><p>老师和家人画像保存在本机。笔迹、课堂记录和师生对话暂存在内存中。学生单独开启家人陪伴后，教师可在本堂查看模型推测、笔记中的学生自述、发出的关心话和展开状态。退出课堂会清除陪伴记录。</p></div>
+      </article>
+    </section>
+  </main>
+  <script src="/live-ink.js" defer></script>
+  <script src="/app.js" defer></script>
+  <script src="/assessment.js" defer></script>
+</body>
+</html>

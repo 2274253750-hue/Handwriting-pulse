@@ -1,0 +1,16 @@
+{
+  "expo": {
+    "name": "笔迹脉搏",
+    "slug": "ink-pulse",
+    "description": "安卓数学草稿纸，按笔记录书写，检测停顿涂改和速度骤降，提供分层提示并支持本地回看与导出。",
+    "version": "1.8.0",
+    "plugins": ["./plugins/withUsbNetwork", "./plugins/withCompanion"],
+    "android": {
+      "package": "app.inkpulse.notebook",
+      "versionCode": 12
+    },
+    "platforms": ["android"],
+    "orientation": "default",
+    "userInterfaceStyle": "light"
+  }
+}
