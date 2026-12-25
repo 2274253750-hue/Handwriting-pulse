@@ -1,7 +1,7 @@
 {
   "name": "ink-pulse",
   "version": "1.8.0",
-  "description": "安卓数学草稿纸，按笔记录轨迹、检测停顿涂改与速度骤降，提供分层提示并导出会话记录。",
+  "description": "笔迹脉搏 Android 学生端，支持数学手写演算、题图录入、分层提示和离线交卷，可通过 USB 与 Windows 教师端同步笔迹、领取评测任务和提交作答。",
   "license": "MIT",
   "private": true,
   "main": "index.ts",

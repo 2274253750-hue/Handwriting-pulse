@@ -25,19 +25,27 @@
 
 ## 验证改动
 
-在仓库根目录按 README 装好两端依赖后，可分别运行以下检查。Python 命令使用已安装教师端依赖的环境。
+按[开发和打包](README.md#开发和打包)安装两端依赖后，在仓库根目录打开 PowerShell。以下命令分别检查学生端类型、学生端评测和停顿读秒逻辑、教师端功能。
 
-```sh
+```powershell
 npm run typecheck
 node --test tests/assessment.test.mjs tests/pause-readout.test.mjs
-python -m unittest discover -s desktop
+.\.venv\Scripts\python.exe -B -X utf8 -m unittest discover -s desktop
 ```
 
-教师课堂页面使用回环端口 17863，平板通过 USB 转发到 17864，本机 Ollama 使用 11434。核对实时笔迹、前摄、系统选图或朗读时，使用包含项目原生插件的 Android 构建。[源码启动步骤](README.md#开发和打包)
+涉及 `expression_training/` 的改动可在[独立实验环境](expression_training/README.md#建立独立环境)运行下列测试。日常双端开发无需安装训练依赖。
+
+```powershell
+.\.venv-expression\Scripts\python.exe -B -X utf8 -m unittest tests.test_expression_experiment expression_training.test_data expression_training.test_service
+```
+
+教师课堂页面使用回环端口 17863，平板通过 USB 转发到 17864，本机 Ollama 使用 11434。核对实时笔迹、前摄、系统选图或朗读时，使用包含项目原生插件的 Android 构建。
 
 - **采集与绘制**　在空白画布上轻点一下，抬手后画一条短线。导出时应显示 2 笔，JSON 中应有两个独立的 `strokes` 元素。
 - **采样诊断**　持续画圈，观察“近 1 秒”的点数。抬手并等待超过一秒后，该读数应回到 0。隐藏和重新显示诊断面板后应能继续书写。
 - **课堂联动**　用同一题目的两份手写草稿分别触发提示，核对电脑收到的题干及画布快照，并比较两端文字。确认升级提示沿用原事件和草稿、在「老师管理」中选择的画像应用于新事件。中途换题、收起提示、断开 USB 或停止 Ollama 时也要验证平板仍可继续书写。
+- **评测与补传**　用虚构学生代号绑定平板，领取任务后断开 USB，提交一份作答。确认显示「待同步」。重新连接并点「立即同步」，检查状态变为「教师已收件」。再次同步时，教师端应仍只有一份作答。
+- **报告预览**　选择同一学生、同一目标的两份作答，在预览中核对草稿、帮助条件和证据编号。验证预览时可停在此处。主动生成或重新评判报告会向 OpenAI 发送评测材料。
 - **文件导出**　点“导出”，核对弹窗的笔数、采样点数与 JSON 的 `meta.strokeCount`、`meta.pointCount`。点“另存到设备文件夹”，选择可写目录后检查副本。也可以取消选择，确认原文件仍在应用文档目录。
 
 ## 提交与合并
